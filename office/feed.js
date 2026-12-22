@@ -1,0 +1,7 @@
+// 사무실 화면에 서버 대신 신호를 넣어 준다
+(()=>{let sock,cur=null,ready=false,known=new Map();const boot=fetch('./boot.json').then(r=>r.json());
+const say=m=>sock&&sock.onmessage&&sock.onmessage({data:JSON.stringify(m)});
+const names=d=>{const e=d.find(m=>m.type==='existingAgents')||{agents:[],directoryNames:{}};return new Map(e.agents.map(i=>[i,e.directoryNames[i]||'']))};
+async function start(){const b=await boot;while(!cur)await new Promise(r=>setTimeout(r,200));const i=b.findIndex(m=>m.type==='layoutLoaded');b.slice(0,i).forEach(say);cur.filter(m=>m.type==='existingAgents').forEach(say);b.slice(i).forEach(say);cur.filter(m=>m.type!=='existingAgents').forEach(say);known=names(cur);ready=true}
+window.shortsFeed=d=>{cur=d;if(!ready)return;const n=names(d);for(const [i,x] of known)if(n.get(i)!==x)say({type:'agentClosed',id:i});for(const [i,x] of n)if(known.get(i)!==x)say({type:'agentCreated',id:i,directoryName:x,isExternal:true});for(const i of n.keys()){say({type:'agentToolsClear',id:i})}d.filter(m=>m.type!=='existingAgents').forEach(say);known=n};
+window.WebSocket=class{constructor(){sock=this;this.readyState=1;setTimeout(()=>this.onopen&&this.onopen({}),0)}send(t){try{if(JSON.parse(t).type==='webviewReady'){ready=false;start()}}catch(e){}}close(){}addEventListener(){}removeEventListener(){}};window.WebSocket.OPEN=1})();

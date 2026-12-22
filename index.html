@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>room</title><style>body{background:#14151f;color:#9aa0bd;font:15px system-ui;display:grid;place-items:center;height:100vh;margin:0}</style></head><body><p id="m">여는 중…</p><script>
+(async()=>{const say=t=>document.getElementById('m').textContent=t;try{const k=decodeURIComponent(location.hash.slice(1));if(!k)return say('열쇠가 있는 링크로 열어 주세요.');
+const K=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),'AES-GCM',false,['decrypt']);
+window.__unlock=async u=>{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/3e4),{cache:'no-store',headers:u.includes('api.github.com')?{Accept:'application/vnd.github.raw+json'}:{}});if(!r.ok)throw new Error('파일 없음');const b=new Uint8Array(await r.arrayBuffer());return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12)))};
+const h=await window.__unlock('./page.enc');document.open();document.write(h);document.close()}catch(e){say('이 링크로는 열 수 없어요. 새 링크를 받아 주세요.')}})();
+</script></body></html>
